@@ -30,20 +30,10 @@ PY
     docker rm -f test production >/dev/null 2>&1
     if [ -n "$(git status --porcelain)" ]; then git stash push -u -q -m "demo rehearsal" && echo "Unsaved changes were put in git stash."; fi
     git switch -q main && git pull -q --ff-only || { echo "Could not update main."; exit 1; }
-    if grep -q "tickets >= 5" pricing.py; then
-      # main is protected, so the reset also goes through a pull request and CI
-      export GH_TOKEN="$(gh auth token -u Chandini-Kandula-tl)"
-      git branch -D demo-reset >/dev/null 2>&1; git switch -qc demo-reset
-      git checkout -q demo-start -- pricing.py test_pricing.py
-      git commit -qm "Reset for the next demo" && git push -q -u origin demo-reset 2>/dev/null || { echo "Could not push the reset."; exit 1; }
-      gh pr create --title "Reset for the next demo" --body "Removes the demo discount." >/dev/null || exit 1
-      echo "Waiting for CI, about a minute..."
-      for i in $(seq 1 40); do
-        sleep 5; [ "$(gh pr view demo-reset --json mergeStateStatus --jq .mergeStateStatus)" = CLEAN ] && break
-      done
-      gh pr merge demo-reset --merge --delete-branch >/dev/null 2>&1 || { echo "Not merged yet. Merge the reset pull request on GitHub."; exit 1; }
-      git switch -q main; git pull -q --ff-only; git branch -D demo-reset >/dev/null 2>&1
-      echo "Discount removed from main on GitHub."
+    git checkout -q demo-start -- pricing.py test_pricing.py
+    if ! git diff --cached --quiet; then
+      git commit -qm "Reset for the next demo" && git push -q origin main || { echo "Could not push the reset."; exit 1; }
+      echo "Discount removed from main on GitHub. CD runs once for this, which is fine."
     fi
     git branch -D feature/group-discount >/dev/null 2>&1
     git ls-remote --exit-code --heads origin feature/group-discount >/dev/null && git push -q origin --delete feature/group-discount

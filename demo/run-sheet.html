@@ -14,66 +14,73 @@ li{margin:4px 0}code{font-family:Menlo,monospace;font-size:.9em}table{border-col
 <p>One change, a 10% discount for 5 or more tickets, goes from the laptop to production.</p>
 
 <h2>10 minutes before</h2>
-<ol><li>Start Docker Desktop and turn on Do Not Disturb.</li>
-<li>Open two terminal tabs in the <code>booking-service</code> folder and make the text large.</li>
-<li>Open the repository page and the backup pull request in the browser.</li>
-<li>Run the check. It should end with “Ready for the demo.”</li></ol>
+<ol><li>Start Docker Desktop and open its Containers page. Skip any update it offers today.</li>
+<li>Turn on Do Not Disturb, so messages do not appear while you share your screen.</li>
+<li>Open <code>booking-service</code> in VS Code, with <code>pricing.py</code> showing and two terminals: A and B.</li>
+<li>In the browser, sign in to GitHub as <code>Chandini-Kandula-tl</code> and open these tabs: <code>localhost:8080</code>, <code>localhost:8081</code>, <a href="https://github.com/Chandini-Kandula-tl/booking-service">the repository</a>, and <a href="https://github.com/Chandini-Kandula-tl/booking-service/pull/2">the backup pull request</a>.</li>
+<li>Run the check in terminal B. It should end with “Ready for the demo.”</li></ol>
 <pre>./demo/demo.sh check</pre>
 
-<h2>Demo 1: from laptop to GitHub <span class="t">(slide 9, 5 min)</span></h2>
-<h3>1. Show the app on the laptop <span class="t">0:00</span></h3>
-<p>In terminal tab 1. Then open <code>http://localhost:8080</code> and price 5 tickets: ₹1,000.</p>
+<h2>Demo 1: CI and CD <span class="t">(slide 9, 6 min)</span></h2>
+<h3>1. Show the app on the laptop <span class="t">8:30</span></h3>
+<p>Terminal A. Then browser, <code>localhost:8080</code>, price 5 tickets: ₹1,000.</p>
 <pre>./demo/demo.sh local</pre>
-<p class="say">“Every change starts here, on a developer’s machine.”</p>
-<h3>2. Add the discount <span class="t">1:00</span></h3>
-<p>In terminal tab 2, create a branch. In <code>pricing.py</code>, paste the two lines above <code>return total</code> and save.</p>
+<p class="say">“This is running only on my laptop.”</p>
+<h3>2. Add the discount <span class="t">9:15</span></h3>
+<p>Terminal B. Then paste the two lines in <code>pricing.py</code>, above <code>return total</code>, and save.</p>
 <pre>git switch -c feature/group-discount</pre>
 <pre>    if tickets >= 5:
         total = total - total * 10 // 100</pre>
-<p>Refresh the browser: ₹900. Short of time? <code>./demo/demo.sh feature</code> adds the lines and a test for you.</p>
-<p class="say">“It works, but only on my laptop.”</p>
-<h3>3. Push it to GitHub <span class="t">2:00</span></h3>
+<p>Refresh the browser: ₹900.</p>
+<h3>3. Push the branch: CI runs <span class="t">10:15</span></h3>
 <pre>git commit -am "Add 10% group discount"</pre>
 <pre>git push -u origin feature/group-discount</pre>
-<p>On the repository page, click “Compare &amp; pull request”, then “Create pull request”.</p>
-<p class="say">“From here, the checks are automatic.”</p>
-<h3>4. Show the pipeline <span class="t">3:00</span></h3>
-<p>Open the Actions tab and the newest run. Point to Build, then Test. It takes about 35 seconds. Open Test, then “Run the tests”.</p>
-<p class="say">“Nobody started this by hand. It builds the application, then runs the tests.”</p>
-<h3>5. Merge <span class="t">4:15</span></h3>
-<p>Go back to the pull request, show the green checks, and click “Merge pull request”.</p>
-<p class="say">“The change is tested, and it is now part of the main code.”</p>
-<p><b>Then press Ctrl+C in tab 1</b> to stop the local app. Production needs the same port.</p>
+<p>On GitHub, open Actions. Click the newest run, named CI. Build, then Test, about 35 seconds.</p>
+<p class="say">“I pushed to a branch, so CI started. It builds the app and runs the tests.”</p>
+<h3>4. Open the pull request and merge <span class="t">11:45</span></h3>
+<p>Repository page: “Compare &amp; pull request”, “Create pull request”. Show the green checks, then “Merge pull request” and “Confirm merge”.</p>
+<p class="say">“CI has passed, so I am merging it into main.”</p>
+<h3>5. Main has changed: CD runs <span class="t">12:45</span></h3>
+<p>Actions again. Click the newest run, named CD. About 30 seconds.</p>
+<p class="say">“Now main has changed, so CD started. It builds the release version and publishes it.”</p>
+<h3>6. Show what CD published <span class="t">13:45</span></h3>
+<p>Repository page, right side, Packages, <code>booking-service</code>. The newest version is at the top.</p>
+<p class="say">“This is ready for any server to run.”</p>
+<p><b>Press Ctrl+C in terminal A</b> to stop the local app. Production needs the same port.</p>
 
-<h2>Demo 2: from code to production <span class="t">(slide 12, 5 min)</span></h2>
-<h3>1. Get the merged code and read the recipe <span class="t">0:00</span></h3>
+<h2>Demo 2: Docker from the command line <span class="t">(slide 12, 5.5 min)</span></h2>
+<p>All commands go in terminal B.</p>
+<h3>1. Get the merged code and read the recipe <span class="t">17:30</span></h3>
 <pre>git switch main &amp;&amp; git pull</pre>
 <pre>cat Dockerfile</pre>
 <p class="say">“Start from Python, copy the code, install the libraries, start the app.”</p>
-<h3>2. Build the image <span class="t">1:15</span></h3>
+<h3>2. Build the image and list it <span class="t">18:30</span></h3>
 <pre>docker build -t booking:1.0 .</pre>
-<p class="say">“Code, Python, and libraries are now in one package.”</p>
-<h3>3. Run it as the test version <span class="t">2:00</span></h3>
+<pre>docker images booking</pre>
+<p class="say">“The code, Python, and libraries are now in one package.”</p>
+<h3>3. Run it as Test <span class="t">19:30</span></h3>
 <pre>docker run -d --name test -p 8081:8080 -e ENVIRONMENT=Test booking:1.0</pre>
-<p>Open <code>http://localhost:8081</code> and price 5 tickets: ₹900 on the blue Test page.</p>
-<h3>4. Run the same image as production <span class="t">3:00</span></h3>
+<p>Browser, <code>localhost:8081</code>, 5 tickets: ₹900 on the blue Test page.</p>
+<h3>4. Run the same image as Production <span class="t">20:30</span></h3>
 <pre>docker run -d --name production -p 8080:8080 booking:1.0</pre>
-<p>Open <code>http://localhost:8080</code> and price 5 tickets: ₹900 on the green Production page.</p>
-<p class="say">“Same image, same result. The page says Python 3.12. My laptop has 3.14. Python came from the image, not from my machine.”</p>
-<h3>5. Show both running <span class="t">4:15</span></h3>
+<p>Browser, <code>localhost:8080</code>, 5 tickets: ₹900 on the green Production page.</p>
+<p class="say">“Same image, same result. The page says Python 3.12, but my laptop has 3.14. It came from the image.”</p>
+<h3>5. Show the containers <span class="t">21:30</span></h3>
 <pre>docker ps</pre>
-<p class="say">“I started two by hand. For dozens across many servers, we use Kubernetes.” Go to slide 13.</p>
+<p>Then open Docker Desktop, Containers. Both <code>test</code> and <code>production</code> are there. Click one to see its logs.</p>
+<p class="say">“The same two containers, now in Docker Desktop. I started two by hand. For many more, we use Kubernetes.”</p>
+<p>Go back to the slides: slide 13, at 23:00.</p>
 
-<h2>After each rehearsal</h2>
-<p>This removes the containers and takes the discount out of the code, on the laptop and on GitHub. If you pasted but did not commit, your change is kept in <code>git stash</code>.</p>
+<h2>After each practice</h2>
+<p>This removes the containers and takes the discount out of the code, on the laptop and on GitHub.</p>
 <pre>./demo/demo.sh reset</pre>
 
 <h2>If something goes wrong</h2>
 <table><tr><th>Problem</th><th>What to do</th></tr>
-<tr><td>GitHub or the internet is slow</td><td>Show the backup pull request, which has already passed. For Demo 2, run <code>git switch feature/group-discount</code> instead of pulling.</td></tr>
-<tr><td>“Port is already allocated”</td><td>Press Ctrl+C in tab 1, then run <code>docker rm -f production</code> and start it again.</td></tr>
+<tr><td>GitHub or the internet is slow</td><td>Show the <a href="https://github.com/Chandini-Kandula-tl/booking-service/pull/2">backup pull request</a> and the <a href="https://github.com/Chandini-Kandula-tl/booking-service/actions">earlier CI and CD runs</a>. For Demo 2, run <code>git switch feature/group-discount</code> instead of pulling.</td></tr>
+<tr><td>CD shows a red cross</td><td>Open the run and click “Re-run failed jobs”. Continue with Demo 2, which does not depend on it.</td></tr>
+<tr><td>“Port is already allocated”</td><td>Press Ctrl+C in terminal A, run <code>docker rm -f production</code>, then start it again.</td></tr>
 <tr><td>“Container name is already in use”</td><td><code>./demo/demo.sh clean</code></td></tr>
-<tr><td>Docker does not respond</td><td>Restart Docker Desktop, or play your recording.</td></tr>
 <tr><td>The price still shows ₹1,000</td><td>Check that the file is saved and the lines are above <code>return total</code>.</td></tr></table>
 </main><script>
 document.querySelectorAll('pre').forEach(p=>{const d=document.createElement('div');d.className='c';p.replaceWith(d);const t=p.textContent;d.append(p);const b=document.createElement('button');b.textContent='Copy';b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{getSelection().selectAllChildren(p);b.textContent='Press ⌘C'}setTimeout(()=>b.textContent='Copy',1500)};d.append(b)})
