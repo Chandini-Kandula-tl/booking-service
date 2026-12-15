@@ -24,7 +24,9 @@ li{margin:4px 0}code{font-family:Menlo,monospace;font-size:.9em}table{border-col
 <h2>Demo 1: CI and CD <span class="t">(slide 9, 6 min)</span></h2>
 <h3>1. Show the app on the laptop <span class="t">8:30</span></h3>
 <p>Terminal A. Then browser, <code>localhost:8080</code>, price 5 tickets: ₹1,000.</p>
-<pre>./demo/demo.sh local</pre>
+<pre>source .venv/bin/activate</pre>
+<pre>python app.py</pre>
+<p>Or use the shortcut, which does the same: <code>./demo/demo.sh local</code></p>
 <p class="say">“This is running only on my laptop.”</p>
 <h3>2. Add the discount <span class="t">9:15</span></h3>
 <p>Terminal B. Then paste the two lines in <code>pricing.py</code>, above <code>return total</code>, and save.</p>
