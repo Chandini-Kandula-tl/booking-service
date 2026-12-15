@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking service ({{ environment }})</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 20px/1.5 "Helvetica Neue", Arial, sans-serif; background: #111A21; color: #fff; min-height: 100vh }
+  .env { padding: 14px 24px; font-weight: 700; text-align: center; font-size: 24px }
+  .Development { background: #000 }
+  .Test { background: #9AD3DE; color: #111A21 }
+  .Production { background: #97C77E; color: #111A21 }
+  main { width: min(620px, 92vw); margin: 48px auto; background: #F6F4FF; color: #1C2330; border-radius: 14px; overflow: hidden }
+  h1 { background: #F0CE6B; padding: 18px 32px; font-size: 30px }
+  form, .result { padding: 28px 32px }
+  label { display: block; font-weight: 700; margin-bottom: 8px }
+  .row { display: flex; gap: 14px }
+  input { flex: 1; min-width: 0; font: inherit; font-size: 26px; padding: 10px 14px; border: 2px solid #8C7FC7; border-radius: 8px }
+  button { font: inherit; font-weight: 700; color: #fff; background: #B8452F; border: 0; border-radius: 8px; padding: 10px 26px; cursor: pointer }
+  input:focus-visible, button:focus-visible { outline: 3px solid #4B68D6; outline-offset: 2px }
+  .result { border-top: 2px solid #DAD4F2 }
+  .total { font-size: 56px; font-weight: 700; line-height: 1.2 }
+  .saving { color: #2C6E1F; font-weight: 700 }
+  footer { text-align: center; color: #C6D1DA }
+</style>
+</head>
+<body>
+<div class="env {{ environment }}">{{ environment }}</div>
+<main>
+  <h1>Booking service</h1>
+  <form>
+    <label for="tickets">Number of tickets (₹{{ price }} each)</label>
+    <div class="row">
+      <input id="tickets" name="tickets" type="number" min="1" max="20" value="{{ tickets }}">
+      <button>Show price</button>
+    </div>
+  </form>
+  <div class="result">
+    <div>Total for {{ tickets }} ticket{{ "" if tickets == 1 else "s" }}</div>
+    <div class="total">₹{{ "{:,}".format(total) }}</div>
+    {% if saving %}<div class="saving">Group discount: you save ₹{{ "{:,}".format(saving) }}</div>{% endif %}
+  </div>
+</main>
+<footer>Running on Python {{ python_version }}</footer>
+</body>
+</html>
