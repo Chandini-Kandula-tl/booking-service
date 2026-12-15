@@ -14,3 +14,7 @@ def test_booking_page_opens():
     page = app.test_client().get("/?tickets=2")
     assert page.status_code == 200
     assert "₹400" in page.text
+
+
+def test_five_tickets_get_ten_percent_off():
+    assert total_price(5) == 900
