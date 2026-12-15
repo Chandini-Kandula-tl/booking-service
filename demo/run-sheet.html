@@ -79,6 +79,7 @@ li{margin:4px 0}code{font-family:Menlo,monospace;font-size:.9em}table{border-col
 <table><tr><th>Problem</th><th>What to do</th></tr>
 <tr><td>GitHub or the internet is slow</td><td>Show the <a href="https://github.com/Chandini-Kandula-tl/booking-service/pull/2">backup pull request</a> and the <a href="https://github.com/Chandini-Kandula-tl/booking-service/actions">earlier CI and CD runs</a>. For Demo 2, run <code>git switch feature/group-discount</code> instead of pulling.</td></tr>
 <tr><td>CD shows a red cross</td><td>Open the run and click “Re-run failed jobs”. Continue with Demo 2, which does not depend on it.</td></tr>
+<tr><td>The Production page shows a black Development bar</td><td>The laptop app is still running. Press Ctrl+C in terminal A, then refresh the page.</td></tr>
 <tr><td>“Port is already allocated”</td><td>Press Ctrl+C in terminal A, run <code>docker rm -f production</code>, then start it again.</td></tr>
 <tr><td>“Container name is already in use”</td><td><code>./demo/demo.sh clean</code></td></tr>
 <tr><td>The price still shows ₹1,000</td><td>Check that the file is saved and the lines are above <code>return total</code>.</td></tr></table>
