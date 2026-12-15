@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 1 demo run sheet</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.55 "Helvetica Neue",Arial,sans-serif;color:#1C2330;background:#fff;margin:0}
+main{max-width:820px;margin:0 auto;padding:36px 20px 80px}h1{font-size:30px;margin:0 0 6px}h2{font-size:23px;margin:44px 0 10px;border-top:2px solid #1C2330;padding-top:20px}
+h3{font-size:18px;margin:26px 0 4px}p{margin:6px 0}.t{color:#59636F;font-weight:400}.say{background:#EEF4E9;padding:8px 14px;border-radius:6px}
+.c{position:relative;margin:8px 0}pre{background:#111A21;color:#fff;padding:12px 84px 12px 14px;border-radius:6px;overflow-x:auto;font:15px/1.5 Menlo,monospace;margin:0}
+button{position:absolute;right:8px;top:8px;font:600 13px Arial;padding:5px 10px;border:0;border-radius:4px;background:#F0CE6B;color:#111A21;cursor:pointer}button:focus-visible{outline:3px solid #4B68D6}
+li{margin:4px 0}code{font-family:Menlo,monospace;font-size:.9em}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #D8DDE2;vertical-align:top}
+@media print{button{display:none}pre{border:1px solid #999;background:#fff;color:#000}h3,.c{break-inside:avoid}}
+</style></head><body><main>
+<h1>Session 1 demo run sheet</h1>
+<p>One change, a 10% discount for 5 or more tickets, goes from the laptop to production.</p>
+
+<h2>10 minutes before</h2>
+<ol><li>Start Docker Desktop and turn on Do Not Disturb.</li>
+<li>Open two terminal tabs in the <code>booking-service</code> folder and make the text large.</li>
+<li>Open the repository page and the backup pull request in the browser.</li>
+<li>Run the check. It should end with “Ready for the demo.”</li></ol>
+<pre>./demo/demo.sh check</pre>
+
+<h2>Demo 1: from laptop to GitHub <span class="t">(slide 9, 5 min)</span></h2>
+<h3>1. Show the app on the laptop <span class="t">0:00</span></h3>
+<p>In terminal tab 1. Then open <code>http://localhost:8080</code> and price 5 tickets: ₹1,000.</p>
+<pre>./demo/demo.sh local</pre>
+<p class="say">“Every change starts here, on a developer’s machine.”</p>
+<h3>2. Add the discount <span class="t">1:00</span></h3>
+<p>In terminal tab 2, create a branch. In <code>pricing.py</code>, paste the two lines above <code>return total</code> and save.</p>
+<pre>git switch -c feature/group-discount</pre>
+<pre>    if tickets >= 5:
+        total = total - total * 10 // 100</pre>
+<p>Refresh the browser: ₹900. Short of time? <code>./demo/demo.sh feature</code> adds the lines and a test for you.</p>
+<p class="say">“It works, but only on my laptop.”</p>
+<h3>3. Push it to GitHub <span class="t">2:00</span></h3>
+<pre>git commit -am "Add 10% group discount"</pre>
+<pre>git push -u origin feature/group-discount</pre>
+<p>On the repository page, click “Compare &amp; pull request”, then “Create pull request”.</p>
+<p class="say">“From here, the checks are automatic.”</p>
+<h3>4. Show the pipeline <span class="t">3:00</span></h3>
+<p>Open the Actions tab and the newest run. Point to Build, then Test. It takes about 35 seconds. Open Test, then “Run the tests”.</p>
+<p class="say">“Nobody started this by hand. It builds the application, then runs the tests.”</p>
+<h3>5. Merge <span class="t">4:15</span></h3>
+<p>Go back to the pull request, show the green checks, and click “Merge pull request”.</p>
+<p class="say">“The change is tested, and it is now part of the main code.”</p>
+<p><b>Then press Ctrl+C in tab 1</b> to stop the local app. Production needs the same port.</p>
+
+<h2>Demo 2: from code to production <span class="t">(slide 12, 5 min)</span></h2>
+<h3>1. Get the merged code and read the recipe <span class="t">0:00</span></h3>
+<pre>git switch main &amp;&amp; git pull</pre>
+<pre>cat Dockerfile</pre>
+<p class="say">“Start from Python, copy the code, install the libraries, start the app.”</p>
+<h3>2. Build the image <span class="t">1:15</span></h3>
+<pre>docker build -t booking:1.0 .</pre>
+<p class="say">“Code, Python, and libraries are now in one package.”</p>
+<h3>3. Run it as the test version <span class="t">2:00</span></h3>
+<pre>docker run -d --name test -p 8081:8080 -e ENVIRONMENT=Test booking:1.0</pre>
+<p>Open <code>http://localhost:8081</code> and price 5 tickets: ₹900 on the blue Test page.</p>
+<h3>4. Run the same image as production <span class="t">3:00</span></h3>
+<pre>docker run -d --name production -p 8080:8080 booking:1.0</pre>
+<p>Open <code>http://localhost:8080</code> and price 5 tickets: ₹900 on the green Production page.</p>
+<p class="say">“Same image, same result. The page says Python 3.12. My laptop has 3.14. Python came from the image, not from my machine.”</p>
+<h3>5. Show both running <span class="t">4:15</span></h3>
+<pre>docker ps</pre>
+<p class="say">“I started two by hand. For dozens across many servers, we use Kubernetes.” Go to slide 13.</p>
+
+<h2>After each rehearsal</h2>
+<p>This removes the containers and takes the discount out of the code, on the laptop and on GitHub. If you pasted but did not commit, your change is kept in <code>git stash</code>.</p>
+<pre>./demo/demo.sh reset</pre>
+
+<h2>If something goes wrong</h2>
+<table><tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>GitHub or the internet is slow</td><td>Show the backup pull request, which has already passed. For Demo 2, run <code>git switch feature/group-discount</code> instead of pulling.</td></tr>
+<tr><td>“Port is already allocated”</td><td>Press Ctrl+C in tab 1, then run <code>docker rm -f production</code> and start it again.</td></tr>
+<tr><td>“Container name is already in use”</td><td><code>./demo/demo.sh clean</code></td></tr>
+<tr><td>Docker does not respond</td><td>Restart Docker Desktop, or play your recording.</td></tr>
+<tr><td>The price still shows ₹1,000</td><td>Check that the file is saved and the lines are above <code>return total</code>.</td></tr></table>
+</main><script>
+document.querySelectorAll('pre').forEach(p=>{const d=document.createElement('div');d.className='c';p.replaceWith(d);const t=p.textContent;d.append(p);const b=document.createElement('button');b.textContent='Copy';b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{getSelection().selectAllChildren(p);b.textContent='Press ⌘C'}setTimeout(()=>b.textContent='Copy',1500)};d.append(b)})
+</script></body></html>
